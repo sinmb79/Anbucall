@@ -1,0 +1,27 @@
+{
+  "expo": {
+    "name": "AnbuCall",
+    "slug": "anbucall-app",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "splash": {
+      "resizeMode": "contain",
+      "backgroundColor": "#f5efe8"
+    },
+    "assetBundlePatterns": [
+      "**/*"
+    ],
+    "ios": {
+      "supportsTablet": true
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#f5efe8"
+      }
+    },
+    "web": {
+      "bundler": "metro"
+    }
+  }
+}
