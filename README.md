@@ -103,7 +103,6 @@ firebase deploy --only functions
 
 ## 현재 버전 한계(MVP)
 
-- Critical 사진 자동전송은 미구현
 - 서버 푸시는 Functions 코드 포함, 배포/운영 설정은 별도 필요
 - Firebase 미설정 시 로컬 데모 모드로 동작
 - 인증/권한/보안 규칙은 출시용 강화 필요
