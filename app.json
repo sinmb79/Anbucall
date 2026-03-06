@@ -18,10 +18,16 @@
     "android": {
       "adaptiveIcon": {
         "backgroundColor": "#f5efe8"
-      }
+      },
+      "package": "com.sinmb79.anbucallapp"
     },
     "web": {
       "bundler": "metro"
+    },
+    "extra": {
+      "eas": {
+        "projectId": "733e3d89-e00f-4b8e-844b-006653b37ff2"
+      }
     }
   }
 }

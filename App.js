@@ -134,6 +134,11 @@ const STRINGS = {
     connected: "연결됨",
     battery: "배터리",
     language: "언어 변경",
+    colorTheme: "색상 테마",
+    themeSand: "샌드",
+    themeMint: "민트",
+    themeSunset: "선셋",
+    themeSlate: "슬레이트",
     resetDemo: "데이터 초기화",
     tabDashboard: "대시보드",
     tabHistory: "기록",
@@ -240,6 +245,11 @@ const STRINGS = {
     connected: "Connected",
     battery: "Battery",
     language: "Language",
+    colorTheme: "Color theme",
+    themeSand: "Sand",
+    themeMint: "Mint",
+    themeSunset: "Sunset",
+    themeSlate: "Slate",
     resetDemo: "Reset data",
     tabDashboard: "Dashboard",
     tabHistory: "History",
@@ -259,6 +269,7 @@ const STRINGS = {
 const defaultState = {
   deviceId: "",
   language: "ko",
+  themeKey: "sand",
   role: null,
   paired: false,
   pairCode: "",
@@ -292,6 +303,41 @@ const defaultState = {
   lastLocationSentForMissed: 0,
   alerts: [],
   history: []
+};
+
+const COLOR_THEMES = {
+  sand: {
+    appBg: "#e9eaed",
+    cardBg: "#efe9dc",
+    cardBorder: "#d7ccb6",
+    accent: "#315b7b",
+    accentBorder: "#27465f",
+    onAccent: "#f7f8f8"
+  },
+  mint: {
+    appBg: "#e6efec",
+    cardBg: "#edf6f2",
+    cardBorder: "#b8d6cb",
+    accent: "#1f766a",
+    accentBorder: "#185e55",
+    onAccent: "#f2fbf8"
+  },
+  sunset: {
+    appBg: "#f3ebe6",
+    cardBg: "#f8eee8",
+    cardBorder: "#e4c5b5",
+    accent: "#b6552f",
+    accentBorder: "#964424",
+    onAccent: "#fff5ef"
+  },
+  slate: {
+    appBg: "#e7ebf2",
+    cardBg: "#edf1f8",
+    cardBorder: "#c8d1e2",
+    accent: "#35507d",
+    accentBorder: "#2a4065",
+    onAccent: "#f3f6fb"
+  }
 };
 
 function getDateKey(date = new Date()) {
@@ -425,6 +471,7 @@ const KEEP_AWAKE = getKeepAwakeModule();
 export default function App() {
   const [state, setState] = useState(defaultState);
   const t = STRINGS[state.language];
+  const theme = COLOR_THEMES[state.themeKey] || COLOR_THEMES.sand;
   const [tab, setTab] = useState("dashboard");
   const [saving, setSaving] = useState(false);
   const [pairingError, setPairingError] = useState("");
@@ -955,7 +1002,7 @@ export default function App() {
 
   if (!state.role) {
     return (
-      <SafeAreaView style={styles.safe}>
+      <SafeAreaView style={[styles.safe, { backgroundColor: theme.appBg }]}>
         <StatusBar style="dark" />
         <View style={styles.container}>
           <Text style={styles.brand}>{t.appName}</Text>
@@ -966,15 +1013,18 @@ export default function App() {
               <Pressable
                 key={lang}
                 onPress={() => setState((prev) => ({ ...prev, language: lang }))}
-                style={[styles.segmentBtn, state.language === lang && styles.segmentBtnActive]}
+                style={[styles.segmentBtn, state.language === lang && { backgroundColor: theme.accent }]}
               >
-                <Text style={[styles.segmentText, state.language === lang && styles.segmentTextActive]}>
+                <Text style={[styles.segmentText, state.language === lang && { color: theme.onAccent }]}>
                   {lang === "ko" ? "한국어" : "English"}
                 </Text>
               </Pressable>
             ))}
           </View>
-          <Pressable style={styles.primaryBtn} onPress={() => setState((prev) => ({ ...prev, role: "child" }))}>
+          <Pressable
+            style={[styles.primaryBtn, { backgroundColor: theme.accent, borderColor: theme.accentBorder }]}
+            onPress={() => setState((prev) => ({ ...prev, role: "child" }))}
+          >
             <Text style={styles.primaryText}>{t.roleChild}</Text>
           </Pressable>
           <Pressable
@@ -996,7 +1046,7 @@ export default function App() {
 
   if (!state.paired) {
     return (
-      <SafeAreaView style={styles.safe}>
+      <SafeAreaView style={[styles.safe, { backgroundColor: theme.appBg }]}>
         <StatusBar style="dark" />
         <ScrollView contentContainerStyle={styles.container}>
           <Text style={styles.brand}>{t.appName}</Text>
@@ -1004,11 +1054,11 @@ export default function App() {
           {state.role === "child" ? (
             <>
               <Text style={styles.help}>{t.pairingHelpChild}</Text>
-              <View style={styles.codeBox}>
+              <View style={[styles.codeBox, { borderColor: theme.accent }]}>
                 <Text style={styles.codeText}>{state.pairCode || "------"}</Text>
               </View>
               <Pressable
-                style={styles.primaryBtn}
+                style={[styles.primaryBtn, { backgroundColor: theme.accent, borderColor: theme.accentBorder }]}
                 onPress={async () => {
                   const code = makeRandomCode();
                   if (firebaseReady) {
@@ -1044,7 +1094,7 @@ export default function App() {
             </>
           )}
           <Pressable
-            style={styles.primaryBtn}
+            style={[styles.primaryBtn, { backgroundColor: theme.accent, borderColor: theme.accentBorder }]}
             onPress={async () => {
               if (state.role === "child") {
                 const ok = !!state.pairCode;
@@ -1073,10 +1123,10 @@ export default function App() {
   }
 
   return (
-    <SafeAreaView style={styles.safe}>
+    <SafeAreaView style={[styles.safe, { backgroundColor: theme.appBg }]}>
       <StatusBar style="dark" />
       <View style={styles.mainWrap}>
-        <View style={styles.header}>
+        <View style={[styles.header, { backgroundColor: theme.cardBg, borderColor: theme.cardBorder }]}>
           <Text style={styles.brand}>{t.appName}</Text>
           <Text style={styles.headerSub}>
             {state.role === "child" ? t.roleChild : t.roleParent} · {t.paired}
@@ -1089,8 +1139,12 @@ export default function App() {
             { key: "history", label: t.tabHistory },
             { key: "settings", label: t.tabSettings }
           ].map((x) => (
-            <Pressable key={x.key} onPress={() => setTab(x.key)} style={[styles.tab, tab === x.key && styles.tabActive]}>
-              <Text style={[styles.tabText, tab === x.key && styles.tabTextActive]}>{x.label}</Text>
+            <Pressable
+              key={x.key}
+              onPress={() => setTab(x.key)}
+              style={[styles.tab, tab === x.key && { backgroundColor: theme.accent }]}
+            >
+              <Text style={[styles.tabText, tab === x.key && { color: theme.onAccent }]}>{x.label}</Text>
             </Pressable>
           ))}
         </View>
@@ -1103,6 +1157,7 @@ export default function App() {
                   state={state}
                   setState={setState}
                   t={t}
+                  theme={theme}
                   onRecordParentReply={onRecordParentReply}
                   uploadingReply={uploadingReply}
                 />
@@ -1111,6 +1166,7 @@ export default function App() {
                   state={state}
                   setState={setState}
                   t={t}
+                  theme={theme}
                   onUploadVideo={onUploadVideo}
                   onSendVideo={onSendVideo}
                   uploadingVideo={uploadingVideo}
@@ -1118,12 +1174,13 @@ export default function App() {
               )}
             </>
           )}
-          {tab === "history" && <HistoryView state={state} t={t} />}
+          {tab === "history" && <HistoryView state={state} t={t} theme={theme} />}
           {tab === "settings" && (
             <SettingsView
               state={state}
               setState={setState}
               t={t}
+              theme={theme}
               onEnableNotifications={onEnableNotifications}
               onApplyPairCode={onApplyPairCode}
               onRegeneratePairCode={onRegeneratePairCode}
@@ -1151,7 +1208,7 @@ export default function App() {
   );
 }
 
-function ParentDashboard({ state, setState, t, onRecordParentReply, uploadingReply }) {
+function ParentDashboard({ state, setState, t, theme, onRecordParentReply, uploadingReply }) {
   const now = new Date();
   const clock = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
 
@@ -1170,7 +1227,7 @@ function ParentDashboard({ state, setState, t, onRecordParentReply, uploadingRep
 
   return (
     <View style={styles.sectionWrap}>
-      <View style={styles.frameCard}>
+      <View style={[styles.frameCard, { backgroundColor: theme.cardBg, borderColor: theme.cardBorder }]}>
         <Text style={styles.bigClock}>{clock}</Text>
         <Text style={styles.dateText}>{t.sampleDate}</Text>
         <View style={styles.heroPhoto} />
@@ -1184,7 +1241,7 @@ function ParentDashboard({ state, setState, t, onRecordParentReply, uploadingRep
         </View>
         <Text style={styles.videoStateText}>{state.todayVideo?.url ? t.videoReady : t.videoMissing}</Text>
         <Pressable
-          style={[styles.primaryBtn, styles.secondaryBtn]}
+          style={[styles.primaryBtn, styles.secondaryBtn, { borderColor: theme.cardBorder }]}
           onPress={() =>
             setState((prev) => ({
               ...prev,
@@ -1230,7 +1287,7 @@ function ParentDashboard({ state, setState, t, onRecordParentReply, uploadingRep
         </View>
       ) : (
         <Pressable
-          style={styles.primaryBtn}
+          style={[styles.primaryBtn, { backgroundColor: theme.accent, borderColor: theme.accentBorder }]}
           onPress={() =>
             setState((prev) => startCheckin(prev, getFirstPendingSlot(prev.todayStatus) || "morning"))
           }
@@ -1242,7 +1299,7 @@ function ParentDashboard({ state, setState, t, onRecordParentReply, uploadingRep
   );
 }
 
-function ChildDashboard({ state, setState, t, onUploadVideo, onSendVideo, uploadingVideo }) {
+function ChildDashboard({ state, setState, t, theme, onUploadVideo, onSendVideo, uploadingVideo }) {
   return (
     <View style={styles.sectionWrap}>
       {state.consecutiveMissed >= 3 ? (
@@ -1278,11 +1335,15 @@ function ChildDashboard({ state, setState, t, onUploadVideo, onSendVideo, upload
         </Text>
       </View>
 
-      <Pressable style={styles.primaryBtn} onPress={onUploadVideo}>
+      <Pressable style={[styles.primaryBtn, { backgroundColor: theme.accent, borderColor: theme.accentBorder }]} onPress={onUploadVideo}>
         <Text style={styles.primaryText}>{t.chooseGreetingVideo}</Text>
       </Pressable>
       <Pressable
-        style={[styles.primaryBtn, !state.selectedGreetingVideo && styles.primaryBtnDisabled]}
+        style={[
+          styles.primaryBtn,
+          { backgroundColor: theme.accent, borderColor: theme.accentBorder },
+          !state.selectedGreetingVideo && styles.primaryBtnDisabled
+        ]}
         onPress={onSendVideo}
         disabled={!state.selectedGreetingVideo || uploadingVideo}
       >
@@ -1320,6 +1381,7 @@ function SettingsView({
   state,
   setState,
   t,
+  theme,
   onEnableNotifications,
   onApplyPairCode,
   onRegeneratePairCode,
@@ -1327,6 +1389,13 @@ function SettingsView({
   onSwitchRole,
   onLaunchFrameMode
 }) {
+  const themeOptions = [
+    { key: "sand", label: t.themeSand },
+    { key: "mint", label: t.themeMint },
+    { key: "sunset", label: t.themeSunset },
+    { key: "slate", label: t.themeSlate }
+  ];
+
   return (
     <View style={styles.sectionWrap}>
       <View style={styles.card}>
@@ -1339,9 +1408,9 @@ function SettingsView({
             <Pressable
               key={x.key}
               onPress={() => onSwitchRole(x.key)}
-              style={[styles.segmentBtn, state.role === x.key && styles.segmentBtnActive]}
+              style={[styles.segmentBtn, state.role === x.key && { backgroundColor: theme.accent }]}
             >
-              <Text style={[styles.segmentText, state.role === x.key && styles.segmentTextActive]}>{x.label}</Text>
+              <Text style={[styles.segmentText, state.role === x.key && { color: theme.onAccent }]}>{x.label}</Text>
             </Pressable>
           ))}
         </View>
@@ -1365,7 +1434,10 @@ function SettingsView({
             placeholderTextColor="#8f8f8f"
             maxLength={6}
           />
-          <Pressable style={[styles.primaryBtn, { marginTop: 10 }]} onPress={onApplyPairCode}>
+          <Pressable
+            style={[styles.primaryBtn, { marginTop: 10, backgroundColor: theme.accent, borderColor: theme.accentBorder }]}
+            onPress={onApplyPairCode}
+          >
             <Text style={styles.primaryText}>{t.applyCode}</Text>
           </Pressable>
           {state.role === "child" ? (
@@ -1386,11 +1458,26 @@ function SettingsView({
             <Pressable
               key={lang}
               onPress={() => setState((prev) => ({ ...prev, language: lang }))}
-              style={[styles.segmentBtn, state.language === lang && styles.segmentBtnActive]}
+              style={[styles.segmentBtn, state.language === lang && { backgroundColor: theme.accent }]}
             >
-              <Text style={[styles.segmentText, state.language === lang && styles.segmentTextActive]}>
+              <Text style={[styles.segmentText, state.language === lang && { color: theme.onAccent }]}>
                 {lang === "ko" ? "한국어" : "English"}
               </Text>
+            </Pressable>
+          ))}
+        </View>
+      </View>
+
+      <View style={styles.card}>
+        <Text style={styles.cardTitle}>{t.colorTheme}</Text>
+        <View style={styles.segment}>
+          {themeOptions.map((x) => (
+            <Pressable
+              key={x.key}
+              onPress={() => setState((prev) => ({ ...prev, themeKey: x.key }))}
+              style={[styles.segmentBtn, state.themeKey === x.key && { backgroundColor: theme.accent }]}
+            >
+              <Text style={[styles.segmentText, state.themeKey === x.key && { color: theme.onAccent }]}>{x.label}</Text>
             </Pressable>
           ))}
         </View>
@@ -1401,7 +1488,10 @@ function SettingsView({
           <Text style={styles.cardTitle}>{t.pushTitle}</Text>
           <Text style={styles.hint}>{state.pushPermission ? t.pushEnabled : t.pushDisabled}</Text>
         </View>
-        <Pressable style={[styles.primaryBtn, { marginTop: 0 }]} onPress={onEnableNotifications}>
+        <Pressable
+          style={[styles.primaryBtn, { marginTop: 0, backgroundColor: theme.accent, borderColor: theme.accentBorder }]}
+          onPress={onEnableNotifications}
+        >
           <Text style={styles.primaryText}>{t.enablePush}</Text>
         </Pressable>
       </View>
@@ -1444,7 +1534,13 @@ function SettingsView({
       <Pressable
         style={[styles.primaryBtn, styles.secondaryBtn]}
         onPress={() =>
-          setState((prev) => ({ ...defaultState, todayDate: getDateKey(), deviceId: prev.deviceId || makeDeviceId() }))
+          setState((prev) => ({
+            ...defaultState,
+            todayDate: getDateKey(),
+            deviceId: prev.deviceId || makeDeviceId(),
+            language: prev.language,
+            themeKey: prev.themeKey
+          }))
         }
       >
         <Text style={[styles.primaryText, styles.secondaryText]}>{t.resetDemo}</Text>
@@ -1453,7 +1549,7 @@ function SettingsView({
   );
 }
 
-function HistoryView({ state, t }) {
+function HistoryView({ state, t, theme }) {
   const rows = [...(state.history || []), ...(state.alerts || [])]
     .map((x) => {
       if (x.type === "alert" || x.level) return { ...x, result: "alert" };
@@ -1462,7 +1558,7 @@ function HistoryView({ state, t }) {
     .sort((a, b) => String(b.at).localeCompare(String(a.at)));
   return (
     <View style={styles.sectionWrap}>
-      <View style={styles.card}>
+      <View style={[styles.card, { backgroundColor: theme.cardBg, borderColor: theme.cardBorder }]}>
         <Text style={styles.cardTitle}>{t.history}</Text>
         {rows.length === 0 ? (
           <Text style={styles.hint}>-</Text>
